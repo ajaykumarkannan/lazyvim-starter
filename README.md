@@ -26,3 +26,6 @@ that server is absent. Missing optional AI CLIs also appear as warnings; install
 only the clients you use.
 
 Run `:checkhealth nvim-treesitter blink.cmp conform vim.lsp` to verify the setup.
+
+Put machine-specific settings in `~/.config/nvim/init.lua.local`. This optional
+Lua file runs after the shared configuration and is ignored by Git.

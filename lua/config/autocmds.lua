@@ -16,6 +16,9 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = "*",
   callback = function()
+    if not vim.bo.modifiable or vim.bo.buftype ~= "" then
+      return
+    end
     local cursor = vim.api.nvim_win_get_cursor(0)
     vim.cmd([[%s/\s\+$//e]])
     pcall(vim.api.nvim_win_set_cursor, 0, cursor)
@@ -70,7 +73,7 @@ local function save_buf(buf)
   end)
   local path = vim.api.nvim_buf_get_name(buf)
   if path ~= "" then
-    local now = vim.uv.hrtime() / 1e9
+    local now = os.time()
     vim.uv.fs_utime(path, now, now)
     vim.api.nvim_buf_call(buf, function()
       vim.cmd("silent! checktime")

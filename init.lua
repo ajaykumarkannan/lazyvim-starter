@@ -15,3 +15,9 @@ require("config.sidekick")
 -- Keymaps and autocmds last
 require("config.keymaps")
 require("config.autocmds")
+
+-- Machine-specific settings stay outside the shared configuration.
+local local_config = vim.fn.stdpath("config") .. "/init.lua.local"
+if vim.fn.filereadable(local_config) == 1 then
+  dofile(local_config)
+end
