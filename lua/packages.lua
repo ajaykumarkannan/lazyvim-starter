@@ -2,6 +2,22 @@ local gh = function(repo)
   return "https://github.com/" .. repo
 end
 
+-- Register before vim.pack.add so first-time installs also build the matcher.
+local function build_blink()
+  if vim.fn.executable("cargo") == 1 then
+    require("blink.cmp").build():wait(60000)
+  end
+end
+
+vim.api.nvim_create_autocmd("PackChanged", {
+  callback = function(ev)
+    if ev.data.spec.name == "blink.cmp" and (ev.data.kind == "install" or ev.data.kind == "update") then
+      -- PackChanged can run before vim.pack.add has loaded dependencies.
+      vim.schedule(build_blink)
+    end
+  end,
+})
+
 vim.pack.add({
   -- Dependencies (load before dependents)
   gh("nvim-lua/plenary.nvim"), -- async utilities and common lua functions used by many plugins
@@ -51,11 +67,7 @@ vim.pack.add({
   gh("rhysd/vim-llvm"), -- syntax highlighting for LLVM IR, tablegen, .mir files
 }, { confirm = false, load = true })
 
--- Build blink.cmp native fuzzy matcher on install/update
-vim.api.nvim_create_autocmd("PackChanged", {
-  callback = function(ev)
-    if ev.data.spec.name == "blink.cmp" and (ev.data.kind == "install" or ev.data.kind == "update") then
-      require("blink.cmp.fuzzy.build").build()
-    end
-  end,
-})
+-- Repair existing installations too, once the Rust toolchain is available.
+if not require("blink.cmp").library_available() then
+  build_blink()
+end

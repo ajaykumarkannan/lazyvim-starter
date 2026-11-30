@@ -4,9 +4,24 @@ require("nvim-treesitter").setup()
 
 -- Install parsers (async, won't block startup after first run)
 local parsers = {
-  "bash", "c", "cpp", "html", "javascript", "json", "lua", "luadoc",
-  "markdown", "markdown_inline", "python", "query", "regex", "tsx",
-  "typescript", "vim", "vimdoc", "yaml",
+  "bash",
+  "c",
+  "cpp",
+  "html",
+  "javascript",
+  "json",
+  "lua",
+  "luadoc",
+  "markdown",
+  "markdown_inline",
+  "python",
+  "query",
+  "regex",
+  "tsx",
+  "typescript",
+  "vim",
+  "vimdoc",
+  "yaml",
 }
 
 local installed = require("nvim-treesitter").get_installed()
@@ -23,7 +38,16 @@ for _, p in ipairs(parsers) do
 end
 
 if #to_install > 0 then
-  require("nvim-treesitter").install(to_install)
+  if vim.fn.executable("tree-sitter") == 1 then
+    require("nvim-treesitter").install(to_install)
+  else
+    vim.schedule(function()
+      vim.notify(
+        "Tree-sitter parsers are missing. Install tree-sitter-cli (macOS: brew install tree-sitter-cli), then restart Neovim.",
+        vim.log.levels.WARN
+      )
+    end)
+  end
 end
 
 -- Enable treesitter highlight and indent (built-in)
